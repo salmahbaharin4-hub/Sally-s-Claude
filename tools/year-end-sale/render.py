@@ -544,6 +544,113 @@ if VAR == 5:
                 place(base, L['arrow'], 172 + b, 1205 - b, 0.9, min(1, (t - 18.6) * 4))
         return base
 
+
+if VAR == 6:
+    FLASH = ()
+    SL = 2.7
+    # ---- background (BGR float) ----
+    yy2, xx2 = np.mgrid[0:H, 0:W].astype(np.float32)
+    top_c = np.array([40, 22, 120]) / 255.0   # BGR maroon-red
+    bot_c = np.array([14, 6, 40]) / 255.0
+    u = (yy2 / H)[..., None]
+    BG = top_c * (1 - u) + bot_c * u
+    r = np.sqrt((xx2 - W / 2) ** 2 + ((yy2 - 690) * 0.9) ** 2)[..., None]
+    BG = BG + np.array([60, 150, 230]) / 255.0 * np.exp(-(r / 300) ** 2) * 0.55
+    fl = np.sqrt(((xx2 - W / 2) / 300) ** 2 + ((yy2 - 900) / 55) ** 2)[..., None]
+    BG = BG + np.array([90, 190, 255]) / 255.0 * np.exp(-fl ** 2) * 0.45
+    ANG = np.arctan2(yy2 - 690, xx2 - W / 2)
+    random.seed(21)
+    BOKEH = [(random.uniform(0, W), random.uniform(0, H), random.uniform(10, 38), random.uniform(0.15, 0.4), random.uniform(0, 6.28)) for _ in range(30)]
+
+    def footage(t):
+        rays = (0.5 + 0.5 * np.cos(ANG * 12 + t * 0.35)) ** 6
+        fall = np.exp(-(np.sqrt((xx2 - W / 2) ** 2 + (yy2 - 690) ** 2) / 520) ** 2)
+        x = BG + (rays * fall * 0.10)[..., None] * np.array([120, 200, 255]) / 255.0
+        return np.clip(x, 0, 1)
+    VIG = VIG * 0.6
+
+    def big(k, h=None, w=None):
+        im = fit(P[k], h=h, w=w)
+        im = im.filter(ImageFilter.UnsharpMask(2, 80, 2))
+        return with_shadow(im)
+    SP = {
+        'hydra': big('hydra', w=560), 'ans': big('ans', w=580), 'serum': big('serum', h=470), 'clean': big('cleanser', h=480),
+        'compact': big('compact', h=330), 'orange': big('orange', h=250), 'star': big('starglow', h=460),
+        'hydra5': big('hydra5', h=170), 'ans5': with_shadow(fit(ANS1, h=130)),
+    }
+    def grp_big():
+        g = prod['group']; return g.resize((int(g.width * 1.0), int(g.height * 1.0)), Image.LANCZOS)
+    SP['group'] = grp_big()
+
+    def ttl(top, name, sub=None, nsize=72):
+        parts = [cream(top, MON8, 32, 4), gold(name, CIN9, nsize, 6)]
+        if sub: parts.append(cream(sub, MON6, 28, 3))
+        return vstack(parts, gap=-16)
+    def offer(a, b):
+        return vstack([gold(a, MON8, 46, 5), cream(b, MON6, 30, 3)], gap=-14)
+    SLIDES = [
+        dict(title=vstack([gold('CHARMS', CIN9, 110, 6), text_img('Year End Sale', GV, 92, stops=SCRIPT, stroke=3)], gap=-30),
+             items=[('group', 0, 0)], off=vstack([gold('1 DISEMBER', MON8, 44, 5), cream('selagi stok ada!', MON8, 34, 4)], gap=-12)),
+        dict(title=ttl('BELI 2', 'HYDRA FRESH', 'Tinted Moisturiser SPF50 PA++++'), items=[('hydra', 0, 0)], badge='x2',
+             free='hydra5', off=offer('+ PERCUMA 1', 'Hydra Fresh 5gm')),
+        dict(title=ttl('BELI 2', 'ADVANCE', None, 80), title2=gold('NIGHT SPA', CIN9, 80, 6), items=[('ans', 0, 0)], badge='x2',
+             free='ans5', off=offer('+ PERCUMA 1', 'Advance Night Spa 5gm')),
+        dict(title=ttl('BELI 2', 'INTELLIGENCE', None, 72), title2=gold('SERUM', CIN9, 80, 6), items=[('serum', 0, 0)], badge='x2',
+             free='ans5', off=offer('+ PERCUMA 1', 'Advance Night Spa 5gm')),
+        dict(title=ttl('BELI LEBIH, JIMAT LEBIH', 'CERAMIDE HYBRID', 'Gentle Cleanser', 64), items=[('clean', 0, 0)], badge='x2',
+             off=gold('LAGI JIMAT!', MON8, 52, 5)),
+        dict(title=ttl('BELI LEBIH, JIMAT LEBIH', 'PRODUK MAKEUP', 'Pilihan kegemaran CHARMS', 64), items=[('compact', -150, -10), ('orange', 165, 40)],
+             off=gold('LAGI JIMAT!', MON8, 52, 5)),
+        dict(title=ttl('BELI LEBIH, JIMAT LEBIH', 'STARGLOW', 'Fairy Face Scrub', 80), items=[('star', 0, 0)], badge='x3',
+             off=vstack([cream('Vitamin C  •  Salicylic Acid  •  Apricot', MON6, 26, 3), gold('LAGI JIMAT!', MON8, 52, 5)], gap=-6)),
+        dict(title=vstack([gold('NAK LAGI JIMAT?', CIN9, 66, 6), cream('JOM CHECKOUT SEKARANG!', MON8, 36, 4)], gap=-14),
+             items=[('group', 0, 0)], off=vstack([cream('Klik beg kuning atau masuk LIVE Kak Sally', MON6, 26, 3), gold('1 DISEMBER - SELAGI STOK ADA', MON8, 30, 4)], gap=-8), cta=True),
+    ]
+    TOTAL = SL * len(SLIDES) + 0.6
+    MED = {'x2': medallion('x2', 110), 'x3': medallion('x3', 110)}
+
+    def overlay(t):
+        base = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(base)
+        for (x, y, rr, a, ph) in BOKEH:
+            yb = (y - t * 25) % (H + 80) - 40
+            al = a * (0.6 + 0.4 * math.sin(t * 1.5 + ph))
+            d.ellipse((x - rr, yb - rr, x + rr, yb + rr), fill=(255, 215, 140, int(70 * al)))
+        for (x, y, r_, ph, sp) in SPARK:
+            a = max(0, math.sin(t * sp * 3 + ph)) ** 3
+            if a > 0.05: sparkle(d, x, (y - t * 12) % 1180 + 20, r_ * (0.6 + 0.4 * a), a * 0.9)
+        base = base.filter(ImageFilter.GaussianBlur(1.2))
+        i = min(int(t // SL), len(SLIDES) - 1)
+        s = SLIDES[i]; t0 = i * SL; lt = t - t0
+        last = i == len(SLIDES) - 1
+        # slide in from right, out to left
+        dx = 0
+        if lt < 0.45: dx = (1 - ease(lt / 0.45)) * W
+        if not last and lt > SL - 0.35: dx = -ease((lt - (SL - 0.35)) / 0.35) * W
+        def P_(im, x, y, tt, sc=1.0, bob=0, ph=0):
+            if lt < tt: return
+            u2 = ease_out_back((lt - tt) / 0.4)
+            yb = math.sin((t + ph) * 2 * math.pi * 0.5) * bob
+            rot = math.sin((t + ph) * 2 * math.pi * 0.35) * (2 if bob else 0)
+            place(base, im, x + dx, y + yb, sc * (0.6 + 0.4 * u2), min(1, (lt - tt) * 4), rot)
+        P_(s['title'], W / 2, 210 if 'title2' not in s else 175, 0.1)
+        if 'title2' in s: P_(s['title2'], W / 2, 285, 0.2)
+        for j, (k, ox, oy) in enumerate(s['items']):
+            P_(SP[k], W / 2 + ox - (60 if s.get('free') else 0), 660 + oy, 0.25 + j * 0.15, bob=12, ph=j)
+        if s.get('badge'):
+            it = SP[s['items'][0][0]]
+            P_(MED[s['badge']], W / 2 + it.width / 2 - 70 - (60 if s.get('free') else 0), 660 - it.height / 2 + 40, 0.6)
+        if s.get('free'):
+            if 0.9 <= lt <= 1.5:
+                u3 = (lt - 0.9) / 0.6; place(base, L['burst'], W - 130 + dx, 820, 0.8 + u3, 1 - u3, u3 * 40)
+            P_(SP[s['free']], W - 130, 820, 0.9, bob=8, ph=1.5)
+        P_(s['off'], W / 2, 1030, 0.7)
+        if s.get('cta') and lt > 1.0:
+            b = abs(math.sin((lt - 1.0) * 2 * math.pi * 1.2)) * 12
+            pop(base, L['bag'], 70, 1205, lt, 1.0)
+            place(base, L['arrow'], 172 + b, 1185 - b, 0.9, min(1, (lt - 1.0) * 4))
+        return base
+
 # ---------------- render ----------------
 times_out = np.arange(0, TOTAL, 1 / FPS)
 if PREVIEW:
