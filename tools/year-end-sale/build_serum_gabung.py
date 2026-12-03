@@ -83,7 +83,8 @@ LAY = {
     'cta2': gold('TEKAN', CIN9, 92, 6), 'cta3': gold('BEG KUNING!', CIN9, 80, 6),
     'date': cream('1 Disember - selagi stok ada', MON6, 26, 3),
     'cp1': cream('CARA PAKAI', MON8, 30, 4), 'cp2': gold('TITIS & RATAKAN', CIN9, 62, 5), 'cp3': cream('Ratakan lembut di seluruh muka', MON6, 28, 3),
-    'tr1': cream('INTELLIGENCE SERUM', MON8, 30, 4), 'tr2': gold('TEKSTUR RINGAN', CIN9, 58, 5), 'tr3': cream('Mudah diratakan, selesa dipakai', MON6, 28, 3),
+    'tr1': cream('INTELLIGENCE SERUM', MON8, 30, 4), 'tr2': gold('KELEBIHAN', CIN9, 80, 6),
+    'k1': gold('Membantu melembapkan kulit', MON8, 30, 4), 'k2': gold('Membantu mencerahkan kulit', MON8, 30, 4), 'k3': gold('Membaik pulih skin barrier', MON8, 30, 4),
     'x2': medallion('x2', 96), 'bag': bag_icon(104), 'arrow': arrow_icon(86), 'burst': burst(130),
 }
 
@@ -91,6 +92,13 @@ LAY = {
 SEG = [(0.0, 3.6, 0, 0.0, 'hook'), (3.6, 9.4, 0, 3.6, 'free'),
        (9.4, 14.2, 1, 0.0, 'cara'), (14.2, 18.8, 1, 4.8, 'tekstur'), (18.8, 23.9, 1, 9.8, 'cta')]
 TOTAL = SEG[-1][1]
+def tick(d=40):
+    k = 4; big = d * k; im = Image.new('RGBA', (big, big), (0, 0, 0, 0))
+    g = grad_fill((big, big), [(255, 240, 170), (232, 186, 80), (170, 112, 26)]).convert('RGBA')
+    m = Image.new('L', (big, big), 0); ImageDraw.Draw(m).ellipse((4, 4, big - 4, big - 4), fill=255); g.putalpha(m); im.alpha_composite(g)
+    ImageDraw.Draw(im).line([(big * .27, big * .52), (big * .44, big * .69), (big * .74, big * .34)], fill=BROWN, width=int(big * .1), joint='curve')
+    return im.resize((d, d), Image.LANCZOS)
+TICK = tick()
 CUTS = [s_[0] for s_ in SEG[1:]]
 GX, GY = 530, 960   # free-gift ANS 5gm position (front, lower right)
 def seg_at(t):
@@ -122,7 +130,14 @@ def overlay(t):
     elif kind == 'tekstur':
         pop(base, LAY['tr1'], W / 2, 70, t, s0 + 0.05, s1)
         pop(base, LAY['tr2'], W / 2, 150, t, s0 + 0.25, s1)
-        pop(base, LAY['tr3'], W / 2, 1120, t, s0 + 0.6, s1)
+        for k in range(3):
+            tt = s0 + 0.5 + k * 0.7
+            if t < tt: continue
+            u = ease(min(1, (t - tt) / 0.4)); al = min(1, (t - tt) * 4) * (1.0 if t < s1 - 0.15 else max(0, (s1 - t) / 0.15))
+            im = LAY['k%d' % (k + 1)]; y = 1000 + k * 64; dx = (1 - u) * -160
+            x0 = W / 2 - (TICK.width + 12 + max(LAY['k%d' % j].width for j in (1, 2, 3))) / 2
+            place(base, TICK, x0 + TICK.width / 2 + dx, y, 1.0, al)
+            place(base, im, x0 + TICK.width + 12 + im.width / 2 + dx, y, 1.0, al)
     else:
         pop(base, LAY['cta1'], W / 2, 70, t, s0 + 0.05)
         pop(base, LAY['cta2'], W / 2, 150, t, s0 + 0.25)

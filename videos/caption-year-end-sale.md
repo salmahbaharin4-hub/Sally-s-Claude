@@ -114,7 +114,10 @@ Free gift terhad, cepat tekan beg kuning 🛒
 
 ## 11. charms-yes-serum-gabung-pakai-muka.mp4 (Serum gabung + cara pakai, 24s)
 Serum kegemaran Kak Sally: INTELLIGENCE SERUM ✨
-Titis & ratakan lembut di muka. Tekstur ringan, selesa dipakai 🥰
+Titis & ratakan lembut di muka 🥰
+✔ Membantu melembapkan kulit
+✔ Membantu mencerahkan kulit
+✔ Membaik pulih skin barrier
 
 🎁 Year End Sale: Beli 2 Intelligence Serum, PERCUMA 1 Advance Night Spa 5gm
 📅 1 Disember – selagi stok ada
