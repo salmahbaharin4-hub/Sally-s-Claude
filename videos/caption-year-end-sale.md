@@ -76,3 +76,14 @@ Cleanser, StarGlow & makeup pun beli lebih, jimat lebih! 🛒
 Klik beg kuning sekarang atau masuk LIVE Kak Sally 💕
 
 #charms #charmsyearendsale #yearendsale #hydrafresh #skincaremurah #freegift #salcharms #fyp
+
+## 8. charms-yes-contoh-intelligence-serum.mp4 (contoh)
+Rahsia kulit glowing Kak Sally? INTELLIGENCE SERUM ✨
+
+Year End Sale: Beli 2 Intelligence Serum, PERCUMA Advance Night Spa 5gm 🎁
+Hydra Fresh & ANS pun ada offer beli 2 percuma 1 💛
+📅 1 Disember – selagi stok ada
+
+Klik beg kuning sekarang 🛒
+
+#charms #intelligenceserum #yearendsale #freegift #skincare #salcharms #fyp

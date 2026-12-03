@@ -318,6 +318,11 @@ elif VAR == 4:
     L['v_b'] = gold('TAHUN 2026!', RIG, 80, 6)
     L['v_c'] = text_img('Jangan terlepas', DAN, 56, stops=SCRIPT, stroke=4)
     L['v_d'] = cream('CHARMS YEAR END SALE', MON8, 28, 4)
+elif VAR == 7:
+    L['v_a'] = text_img('Rahsia kulit glowing', DAN, 56, stops=SCRIPT, stroke=4)
+    L['v_b'] = gold('INTELLIGENCE', ABR, 78, 6)
+    L['v_c'] = gold('SERUM', ABR, 96, 6)
+    L['v_d'] = cream('Beli 2, PERCUMA Advance Night Spa 5gm', MON8, 24, 3)
 
 random.seed(9)
 CONF = [(random.uniform(0, W), random.uniform(-400, 0), random.uniform(80, 200), random.uniform(0, 6.28), random.choice([(255, 215, 90), (255, 240, 180), (200, 30, 50), (240, 180, 60)])) for _ in range(70)]
@@ -361,6 +366,15 @@ def hook_variant(base, t):
         pop(base, L['v_c'], W / 2, 305, t, 0.8, 3.3)
         floatp(base, prod['group'], W / 2, 980, t, 1.0, 3.3, frm='bottom', amp=6)
         pop(base, L['v_d'], W / 2, 1140, t, 1.3, 3.3)
+    elif VAR == 7:
+        pop(base, L['v_a'], W / 2, 90, t, 0.0, 3.3)
+        pop(base, L['v_b'], W / 2, 180, t, 0.3, 3.3)
+        pop(base, L['v_c'], W / 2, 280, t, 0.55, 3.3)
+        floatp(base, prod['serum'], 200, 930, t, 0.9, 3.3, frm='left', amp=7)
+        if 1.3 <= t <= 1.9:
+            u = (t - 1.3) / 0.6; place(base, L['burst'], 530, 930, 0.6 + u, 1 - u, u * 40)
+        floatp(base, prod['ans5'], 530, 940, t, 1.3, 3.3, frm='right', phase=1, amp=7)
+        pop(base, L['v_d'], W / 2, 1110, t, 1.5, 3.3)
 
 gift_big = gift_icon(210)
 
