@@ -102,3 +102,23 @@ Year End Sale: Beli 2 ANS, PERCUMA 1 ANS 5gm 🎁
 Tekan beg kuning sekarang 🛒
 
 #charms #advancenightspa #krimmalam #yearendsale #freegift #skincare #salcharms #fyp
+
+## 10. charms-yes-serum-free-ans-terapung.mp4 (Serum + free ANS, 15s)
+Beli 2 Intelligence Serum, dapat PERCUMA 1 krim malam Advance Night Spa 5gm! 🎁✨
+
+Year End Sale CHARMS
+📅 1 Disember – selagi stok ada
+Free gift terhad, cepat tekan beg kuning 🛒
+
+#charms #intelligenceserum #advancenightspa #freegift #yearendsale #skincare #salcharms #fyp
+
+## 11. charms-yes-serum-gabung-pakai-muka.mp4 (Serum gabung + cara pakai, 24s)
+Serum kegemaran Kak Sally: INTELLIGENCE SERUM ✨
+Titis, tepuk & ratakan lembut di muka. Tekstur ringan, selesa dipakai 🥰
+
+🎁 Year End Sale: Beli 2 Intelligence Serum, PERCUMA 1 Advance Night Spa 5gm
+📅 1 Disember – selagi stok ada
+
+Tekan beg kuning sekarang 🛒
+
+#charms #intelligenceserum #serum #freegift #yearendsale #skincare #salcharms #fyp
