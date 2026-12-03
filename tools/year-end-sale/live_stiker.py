@@ -103,24 +103,32 @@ for k,i in enumerate(items):
     grp.alpha_composite(i,(x,gh-i.height-(0 if k%2==0 else 40))); x+=i.width-40
 s8=save(grp.crop(grp.getbbox()),'08-semua-produk-terapung')
 
-# Contoh susunan skrin LIVE (9:16). Latar = gambaran sahaja, bukan sebahagian stiker.
-W,H=1080,1920; bg=Image.new('RGBA',(W,H))
-px=bg.load()
+# Panel atas: semua stiker di bahagian atas skrin; bawah kosong untuk produk sebenar
+W,H=1080,1920
+def fitw(im,w): return im.resize((w,int(im.height*w/im.width)),Image.LANCZOS)
+panel=Image.new('RGBA',(W,900))
+t=fitw(s1,640); panel.alpha_composite(t,((W-t.width)//2,110))
+prods=[fitw(s4,300),fitw(s5,300),fitw(s6,250)]
+xs=[20,390,800]; top=110+t.height+10
+for im,x in zip(prods,xs): panel.alpha_composite(im,(x,top+(prods[0].height-im.height)))
+y2=top+prods[0].height+5
+b=fitw(s2,190); c=fitw(s7,560)
+rw=b.width+20+c.width; x0=(W-rw)//2
+panel.alpha_composite(b,(x0,y2)); panel.alpha_composite(c,(x0+b.width+20,y2+(b.height-c.height)//2))
+panel=panel.crop((0,0,W,max(y2+b.height,y2+c.height)+10))
+panel.save(f'{OUT}/09-panel-atas-semua.png')
+bg=Image.new('RGBA',(W,H)); px=bg.load()
 for y in range(H):
-    t=y/H; c=(int(70+40*t),int(25+15*t),int(30+10*t))
-    for x in range(W): px[x,y]=c+(255,)
+    tt=y/H; col=(int(70+40*tt),int(25+15*tt),int(30+10*tt))
+    for x in range(W): px[x,y]=col+(255,)
 d=ImageDraw.Draw(bg)
-d.ellipse((290,520,790,1150),fill=(120,80,70)); d.rounded_rectangle((200,1050,880,1920),radius=200,fill=(110,70,65))
-t=gold_text('(Kak Sally dalam LIVE)',MONI(40),2,shadow=False,fill=(230,200,190)); bg.alpha_composite(t,((W-t.width)//2,800))
-def put(im,w,x,y):
-    im=im.resize((w,int(im.height*w/im.width)),Image.LANCZOS); bg.alpha_composite(im,(x,y)); return im
-put(s1,760,(W-760)//2,150)
-put(s2,250,800,470)
-put(s4,300,20,1150)
-put(s6,250,770,1050)
-put(s7,600,(W-600)//2,1560)
-# UI TikTok kasar
+d.ellipse((330,820,750,1300),fill=(120,80,70)); d.rounded_rectangle((220,1220,860,1920),radius=200,fill=(110,70,65))
+lab=gold_text('(Kak Sally + produk sebenar)',MONI(36),2,shadow=False,fill=(230,200,190)); bg.alpha_composite(lab,((W-lab.width)//2,1040))
+d.rounded_rectangle((270,1500,810,1660),radius=20,outline=(230,200,190),width=4)
+lab=gold_text('ruang kosong untuk tunjuk produk',MONI(26),2,shadow=False,fill=(230,200,190)); bg.alpha_composite(lab,((W-lab.width)//2,1565))
+bg.alpha_composite(panel,(0,0))
+d=ImageDraw.Draw(bg)
 d.rounded_rectangle((30,40,250,100),radius=30,fill=(90,60,60)); d.rounded_rectangle((270,52,350,88),radius=8,fill=(254,44,85))
 d.text((282,54),'LIVE',font=MON(28),fill='white')
 bg.convert('RGB').save(f'{OUT}/contoh-skrin-live.jpg',quality=92)
-print('ok')
+print('ok', panel.size)
