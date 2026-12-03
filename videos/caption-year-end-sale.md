@@ -87,3 +87,18 @@ Hydra Fresh & ANS pun ada offer beli 2 percuma 1 💛
 Klik beg kuning sekarang 🛒
 
 #charms #intelligenceserum #yearendsale #freegift #skincare #salcharms #fyp
+
+## 9. charms-ans-3saiz-gaya-video2.mp4 (ANS 3 saiz)
+Baru nak cuba Advance Night Spa? Ada 3 SAIZ tau! 🌙✨
+
+💛 Besar: pakai lebih lama
+💛 Sederhana: saiz pertengahan
+💛 Mini: sesuai nak cuba & senang bawa travel
+
+Rutin malam cukup 1 jar, sapu sebelum tidur 😴
+Year End Sale: Beli 2 ANS, PERCUMA 1 ANS 5gm 🎁
+📅 1 Disember – selagi stok ada
+
+Tekan beg kuning sekarang 🛒
+
+#charms #advancenightspa #krimmalam #yearendsale #freegift #skincare #salcharms #fyp
