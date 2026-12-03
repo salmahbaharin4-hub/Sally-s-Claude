@@ -118,6 +118,7 @@ Titis & ratakan lembut di muka 🥰
 ✔ Membantu melembapkan kulit
 ✔ Membantu mencerahkan kulit
 ✔ Membaik pulih skin barrier
+✔ Membantu tona kulit tak sekata
 
 🎁 Year End Sale: Beli 2 Intelligence Serum, PERCUMA 1 Advance Night Spa 5gm
 📅 1 Disember – selagi stok ada

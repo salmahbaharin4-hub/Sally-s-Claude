@@ -84,7 +84,7 @@ LAY = {
     'date': cream('1 Disember - selagi stok ada', MON6, 26, 3),
     'cp1': cream('CARA PAKAI', MON8, 30, 4), 'cp2': gold('TITIS & RATAKAN', CIN9, 62, 5), 'cp3': cream('Ratakan lembut di seluruh muka', MON6, 28, 3),
     'tr1': cream('INTELLIGENCE SERUM', MON8, 30, 4), 'tr2': gold('KELEBIHAN', CIN9, 80, 6),
-    'k1': gold('Membantu melembapkan kulit', MON8, 30, 4), 'k2': gold('Membantu mencerahkan kulit', MON8, 30, 4), 'k3': gold('Membaik pulih skin barrier', MON8, 30, 4),
+    'k1': gold('Membantu melembapkan kulit', MON8, 30, 4), 'k2': gold('Membantu mencerahkan kulit', MON8, 30, 4), 'k3': gold('Membaik pulih skin barrier', MON8, 30, 4), 'k4': gold('Membantu tona kulit tak sekata', MON8, 30, 4),
     'x2': medallion('x2', 96), 'bag': bag_icon(104), 'arrow': arrow_icon(86), 'burst': burst(130),
 }
 
@@ -130,12 +130,12 @@ def overlay(t):
     elif kind == 'tekstur':
         pop(base, LAY['tr1'], W / 2, 70, t, s0 + 0.05, s1)
         pop(base, LAY['tr2'], W / 2, 150, t, s0 + 0.25, s1)
-        for k in range(3):
-            tt = s0 + 0.5 + k * 0.7
+        for k in range(4):
+            tt = s0 + 0.4 + k * 0.6
             if t < tt: continue
             u = ease(min(1, (t - tt) / 0.4)); al = min(1, (t - tt) * 4) * (1.0 if t < s1 - 0.15 else max(0, (s1 - t) / 0.15))
-            im = LAY['k%d' % (k + 1)]; y = 1000 + k * 64; dx = (1 - u) * -160
-            x0 = W / 2 - (TICK.width + 12 + max(LAY['k%d' % j].width for j in (1, 2, 3))) / 2
+            im = LAY['k%d' % (k + 1)]; y = 950 + k * 64; dx = (1 - u) * -160
+            x0 = W / 2 - (TICK.width + 12 + max(LAY['k%d' % j].width for j in (1, 2, 3, 4))) / 2
             place(base, TICK, x0 + TICK.width / 2 + dx, y, 1.0, al)
             place(base, im, x0 + TICK.width + 12 + im.width / 2 + dx, y, 1.0, al)
     else:
