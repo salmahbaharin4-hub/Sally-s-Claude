@@ -82,7 +82,7 @@ LAY = {
     'cta1': cream('JANGAN TUNGGU LAMA,', MON8, 30, 4),
     'cta2': gold('TEKAN', CIN9, 92, 6), 'cta3': gold('BEG KUNING!', CIN9, 80, 6),
     'date': cream('1 Disember - selagi stok ada', MON6, 26, 3),
-    'cp1': cream('CARA PAKAI', MON8, 30, 4), 'cp2': gold('TITIS & TEPUK', CIN9, 74, 6), 'cp3': cream('Ratakan lembut di seluruh muka', MON6, 28, 3),
+    'cp1': cream('CARA PAKAI', MON8, 30, 4), 'cp2': gold('TITIS & RATAKAN', CIN9, 62, 5), 'cp3': cream('Ratakan lembut di seluruh muka', MON6, 28, 3),
     'tr1': cream('INTELLIGENCE SERUM', MON8, 30, 4), 'tr2': gold('TEKSTUR RINGAN', CIN9, 58, 5), 'tr3': cream('Mudah diratakan, selesa dipakai', MON6, 28, 3),
     'x2': medallion('x2', 96), 'bag': bag_icon(104), 'arrow': arrow_icon(86), 'burst': burst(130),
 }
