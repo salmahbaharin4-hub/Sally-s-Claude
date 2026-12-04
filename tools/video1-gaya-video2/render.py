@@ -8,7 +8,7 @@ W, H, FPS, DUR = 1080, 1920, 30, 19.5
 
 # pink palette (different from reference gold/yellow)
 PINK_TOP = (255, 236, 160); PINK_BOT = (201, 146, 38)
-PLUM = (12, 10, 8); WHITE = (255, 236, 190)
+PLUM = (12, 10, 8); WHITE = (255, 255, 255)
 
 def font(n, s): return ImageFont.truetype(F + n, s)
 BIG = font("montserrat800.ttf", 118)
