@@ -8,7 +8,7 @@ W, H, FPS, DUR = 1080, 1920, 30, 19.5
 
 # pink palette (different from reference gold/yellow)
 PINK_TOP = (255, 236, 160); PINK_BOT = (201, 146, 38)
-PLUM = (12, 10, 8); WHITE = (255, 255, 255)
+PLUM = (12, 10, 8); WHITE = tuple(int(v) for v in __import__("os").environ.get("SMALLC", "255,255,255").split(","))
 
 def font(n, s): return ImageFont.truetype(F + n, s)
 BIG = font("montserrat800.ttf", 118)
@@ -89,7 +89,7 @@ def badge(img, cx, cy, p):
 # ---------- source frames ----------
 cmd = ["ffmpeg", "-v", "error", "-i", SRC, "-t", str(DUR), "-vf", f"fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
 sw, sh_ = 464, 848
-src = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", OUT], stdin=subprocess.PIPE)
 
@@ -121,7 +121,7 @@ def grade(fr):
     f = fr.astype(np.float32) / 255
     # sharpen (two-radius unsharp mask)
     b1 = cv2.GaussianBlur(f, (0, 0), 1.6); b2 = cv2.GaussianBlur(f, (0, 0), 5)
-    f = f + 0.9 * (f - b1) + 0.25 * (f - b2)
+    f = f + 0.35 * (f - b1) + 0.15 * (f - b2)
     f = np.clip(f, 0, 1)
     # exposure + gentle lift of shadows
     f = 1 - (1 - f) ** 1.18
@@ -149,19 +149,25 @@ i = 0
 fs = sw * sh_ * 3
 prev = None
 while True:
-    raw = src.stdout.read(fs)
-    if len(raw) < fs: break
+    if i >= 585: break
     t = i / FPS
-    fr = np.frombuffer(raw, np.uint8).reshape(sh_, sw, 3).copy()
-    fr = clean_wm(fr, t)
-    fr = pre(fr)
-    # scale to cover 1080x1920 with slow push-in on the hook
+    # AI-upscaled, watermark-cleaned frame; flipped so CHARMS labels read correctly (selfie cam mirrors)
+    fr = cv2.imread(f"/tmp/claude-0/s/441305428802/scratchpad/srf/{i:04d}.jpg")[:, ::-1, ::-1]
+    lab = cv2.cvtColor(np.ascontiguousarray(fr), cv2.COLOR_RGB2LAB)
+    lab[..., 0] = cv2.addWeighted(CLAHE.apply(lab[..., 0]), 0.5, lab[..., 0], 0.5, 0)
+    fr = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
     z = 1.0 + (0.06 * ease(t / 4.5) if t < 4.5 else 0.06 - 0.06 * ease((t - 4.5) / 0.6) if t < 5.1 else 0)
-    scale = max(W / sw, H / sh_) * z
-    nw, nh = int(sw * scale + 0.5), int(sh_ * scale + 0.5)
+    scale = max(W / fr.shape[1], H / fr.shape[0]) * z
+    nw, nh = int(fr.shape[1] * scale + 0.5), int(fr.shape[0] * scale + 0.5)
     big = cv2.resize(fr, (nw, nh), interpolation=cv2.INTER_LANCZOS4)
     x0, y0 = (nw - W) // 2, (nh - H) // 2
     fr = grade(big[y0:y0 + H, x0:x0 + W])
+    if t < 3.2:  # leftover "@salcharms" letters (flipped side)
+        r = fr[940:1110, 820:1080]
+        hsv = cv2.cvtColor(r, cv2.COLOR_RGB2HSV)
+        mk = ((hsv[..., 2] > 170) & (hsv[..., 1] < 60)).astype(np.uint8) * 255
+        mk = cv2.dilate(mk, np.ones((5, 5), np.uint8), 2)
+        fr = fr.copy(); fr[940:1110, 820:1080] = cv2.inpaint(np.ascontiguousarray(r), mk, 6, cv2.INPAINT_TELEA)
     # glitch transition before the CTA
     if 13.6 <= t < 14.1:
         k = 1 - abs((t - 13.85) / 0.25)
@@ -186,7 +192,7 @@ while True:
         small_text(img, (L, 250), "bukan sunscreen biasa,", alpha=ease(u / 0.3))
         grad_text(img, (L, 310), "ADA IRON OXIDE", font("montserrat800.ttf", 100), reveal=ease((u - 0.8) / 0.8))
         small_text(img, (L, 440), "extra perlindungan kulit", alpha=ease((u - 1.5) / 0.4))
-        badge(img, 860, 1330, (u - 1.2) / 0.6)
+        badge(img, 220, 1330, (u - 1.2) / 0.6)
     # --- seg 3: 3 dalam 1 checklist (9.2 - 13.8)
     elif t < 13.85:
         u = t - 9.2
