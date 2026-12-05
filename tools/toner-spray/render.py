@@ -275,8 +275,6 @@ def logos(fr, t):
 
 def overlay(fr, t, seg, lt):
     logos(fr, t)
-    put(fr, LIVE_BADGE, 110, 205, 1 + 0.06 * math.sin(t * 6))
-    put(fr, BADGE_TXT, 110 + LIVE_BADGE.width / 2 + 10 + BADGE_TXT.width / 2, 207)
     dur = SEGS[seg][2]
     if seg == 0:
         out = min(1, (dur - lt) / 0.2)
