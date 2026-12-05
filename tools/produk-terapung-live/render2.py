@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -141,13 +141,60 @@ POD_POS = (PX - PCX, PY - PCY)
 BURST = burst()
 PRODUCTS = [
     dict(pair=shadow(cut("P_hydra_sr.png", 250)), free=shadow(cut("P_hydra_R.png", 190)),
-         tag=tag(["PERCUMA", "Hydra Fresh 5GM"])),
+         tag=tag(["PERCUMA", "Hydra Fresh 5GM"]), name="HYDRA FRESH"),
     dict(pair=shadow(cut("P_ans_sr.png", 250)), free=shadow(cut("P_ans_R.png", 180)),
-         tag=tag(["PERCUMA", "Advance Night Spa 5GM"])),
+         tag=tag(["PERCUMA", "Advance Night Spa 5GM"]), name="ADVANCE NIGHT SPA"),
     dict(pair=shadow(cut("P_serum_sr.png", 340)), free=shadow(cut("P_ans_R.png", 180)),
-         tag=tag(["PERCUMA", "Advance Night Spa 5GM"])),
+         tag=tag(["PERCUMA", "Advance Night Spa 5GM"]), name="INTELLIGENCE SERUM"),
 ]
 MED = medallion("x2")
+
+
+def title(name):
+    """Tajuk gaya rujukan: pil emas "BELI 2 FREE 1" + nama produk emas besar."""
+    im = Image.new("RGBA", (W, 230), (0, 0, 0, 0))
+    # pil BELI 2
+    fp = ImageFont.truetype(FONT, 34)
+    pw, ph = int(fp.getlength("BELI 2 FREE 1")) + 56, 58
+    px0 = (W - pw) // 2
+    sh = Image.new("L", im.size, 0)
+    ImageDraw.Draw(sh).rounded_rectangle((px0, 14, px0 + pw, 14 + ph), ph // 2, fill=170)
+    shl = Image.new("RGBA", im.size, (40, 8, 8, 0))
+    shl.putalpha(sh.filter(ImageFilter.GaussianBlur(8)))
+    im.alpha_composite(shl)
+    pm = Image.new("L", im.size, 0)
+    ImageDraw.Draw(pm).rounded_rectangle((px0, 8, px0 + pw, 8 + ph), ph // 2, fill=255)
+    gp = Image.new("RGB", im.size)
+    gp.paste(gold_grad(W, ph), (0, 8))
+    im.paste(gp, (0, 0), pm)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((px0, 8, px0 + pw, 8 + ph), ph // 2, outline=(255, 246, 205), width=3)
+    d.text((W // 2, 8 + ph // 2 + 1), "BELI 2 FREE 1", font=fp, fill=(74, 22, 24), anchor="mm")
+    # nama produk
+    size = 92
+    f = ImageFont.truetype(FONT, size)
+    while f.getlength(name) > W - 70:
+        size -= 2
+        f = ImageFont.truetype(FONT, size)
+    cy = 8 + ph + 18 + size // 2
+    tm = Image.new("L", im.size, 0)
+    ImageDraw.Draw(tm).text((W // 2, cy), name, font=f, fill=255, anchor="mm")
+    # bayang + garis gelap
+    st = tm.filter(ImageFilter.MaxFilter(7))
+    shadow_l = Image.new("RGBA", im.size, (60, 12, 16, 0))
+    shadow_l.putalpha(st)
+    im.alpha_composite(shadow_l)
+    soft = Image.new("RGBA", im.size, (30, 5, 5, 0))
+    soft.putalpha(ImageChops.offset(st, 0, 7).filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * 0.7)))
+    im.alpha_composite(soft)
+    im.alpha_composite(shadow_l)
+    gt = Image.new("RGB", im.size)
+    gt.paste(gold_grad(W, size + 10), (0, cy - size // 2 - 5))
+    im.paste(gt, (0, 0), tm)
+    return im
+
+
+TITLE_ON = os.environ.get("TAJUK") == "1"
 
 
 def ease_back(x):
@@ -198,6 +245,11 @@ def overlay(fr, t):
     seg_out = min(1, (SEG - lt) / 0.25) if k < 2 else 1
     a = min(1, lt / 0.2) * seg_out * gout
     bob = 6 * math.sin(lt * 2.6)
+    if TITLE_ON:
+        if "tim" not in p:
+            p["tim"] = title(p["name"])
+        tk = min(1, lt / 0.35)
+        put(fr, p["tim"], W / 2, 40 + 115 - (1 - tk) * 30, 0.9 + 0.1 * ease_back(tk), tk * seg_out * gout)
     # pasangan produk turun ke podium
     drop = (1 - min(1, lt / 0.4)) ** 2 * -160
     sq = 1 + 0.06 * math.sin(min(1, max(0, (lt - 0.4) / 0.25)) * math.pi)
