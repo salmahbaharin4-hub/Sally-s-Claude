@@ -3,6 +3,7 @@ AI upscale + grade (guna enhance.py). Output 928x1696 tanpa audio.
 
 Guna:
   python3 prep.py <model.onnx> selfie <v1.mp4> <out.mp4> <mula> <tempoh> <mask_dir>
+  python3 prep.py <model.onnx> rear   <v.mp4> <out.mp4> <mula> <tempoh> <mask_dir>   (kamera belakang, tanpa flip)
   python3 prep.py <model.onnx> booth  <v2_stab.mp4> <out.mp4> <mula> <tempoh>
 """
 import os
@@ -19,9 +20,9 @@ model, kind, src, out, ss, dur = sys.argv[1:7]
 mask_dir = sys.argv[7] if len(sys.argv) > 7 else None
 enhance.load(model)
 w0, h0 = 464, 848
-SWITCH = 101  # bingkai: watermark kiri-atas -> kanan-bawah
+SWITCH = int(os.environ.get("SWITCH", 101))  # bingkai: watermark kiri-atas -> kanan-bawah
 
-if kind == "selfie":
+if kind in ("selfie", "rear"):
     MA = cv2.imread(f"{mask_dir}/ma.png", 0)  # sudah diluaskan (dilate) semasa dibuat
     MB = cv2.imread(f"{mask_dir}/mb.png", 0)
 
@@ -40,9 +41,10 @@ while True:
         break
     if prev_in is None or buf != prev_in:
         rgb = np.frombuffer(buf, np.uint8).reshape(h0, w0, 3).copy()
-        if kind == "selfie":
+        if kind in ("selfie", "rear"):
             base = MA if first + n < SWITCH else MB  # topeng huruf+logo watermark
             rgb = cv2.inpaint(rgb, base, 5, cv2.INPAINT_TELEA)
+        if kind == "selfie":
             rgb = np.ascontiguousarray(rgb[:, ::-1])  # selfie kamera depan: terbalik
         prev_out = enhance.grade(enhance.sr(rgb)).tobytes()
         prev_in = buf
