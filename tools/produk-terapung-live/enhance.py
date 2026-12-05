@@ -13,10 +13,15 @@ import numpy as np
 import onnxruntime as ort
 
 W, H = 928, 1696
-opt = ort.SessionOptions()
-opt.intra_op_num_threads = 4
-M = ort.InferenceSession(sys.argv[1], opt)
-INP = M.get_inputs()[0].name
+M = INP = None
+
+
+def load(model):
+    global M, INP
+    opt = ort.SessionOptions()
+    opt.intra_op_num_threads = 4
+    M = ort.InferenceSession(model, opt)
+    INP = M.get_inputs()[0].name
 
 
 def sr(rgb):
@@ -58,30 +63,36 @@ def grade(rgb):
     return (np.clip(out, 0, 1) * 255).astype(np.uint8)
 
 
-if sys.argv[2] == "--frame":
-    rgb = cv2.cvtColor(cv2.imread(sys.argv[3]), cv2.COLOR_BGR2RGB)
-    cv2.imwrite(sys.argv[4], cv2.cvtColor(grade(sr(rgb)), cv2.COLOR_RGB2BGR))
-    sys.exit()
+def main():
+  load(sys.argv[1])
+  if sys.argv[2] == "--frame":
+      rgb = cv2.cvtColor(cv2.imread(sys.argv[3]), cv2.COLOR_BGR2RGB)
+      cv2.imwrite(sys.argv[4], cv2.cvtColor(grade(sr(rgb)), cv2.COLOR_RGB2BGR))
+      sys.exit()
 
-SRC, OUT = sys.argv[2], sys.argv[3]
-START = sys.argv[4] if len(sys.argv) > 4 else "0"
-w0, h0 = 464, 848
-dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", START, "-i", SRC, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                       stdout=subprocess.PIPE)
-enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                        "-r", "30", "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "10",
-                        "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
-n = 0
-while True:
-    buf = dec.stdout.read(w0 * h0 * 3)
-    if len(buf) < w0 * h0 * 3:
-        break
-    rgb = np.frombuffer(buf, np.uint8).reshape(h0, w0, 3)
-    enc.stdin.write(grade(sr(rgb)).tobytes())
-    n += 1
-    if n % 30 == 0:
-        print("frame", n, flush=True)
-enc.stdin.close()
-enc.wait()
-dec.wait()
-print("done", n)
+  SRC, OUT = sys.argv[2], sys.argv[3]
+  START = sys.argv[4] if len(sys.argv) > 4 else "0"
+  w0, h0 = 464, 848
+  dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", START, "-i", SRC, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         stdout=subprocess.PIPE)
+  enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                          "-r", "30", "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "10",
+                          "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
+  n = 0
+  while True:
+      buf = dec.stdout.read(w0 * h0 * 3)
+      if len(buf) < w0 * h0 * 3:
+          break
+      rgb = np.frombuffer(buf, np.uint8).reshape(h0, w0, 3)
+      enc.stdin.write(grade(sr(rgb)).tobytes())
+      n += 1
+      if n % 30 == 0:
+          print("frame", n, flush=True)
+  enc.stdin.close()
+  enc.wait()
+  dec.wait()
+  print("done", n)
+
+
+if __name__ == "__main__":
+    main()
