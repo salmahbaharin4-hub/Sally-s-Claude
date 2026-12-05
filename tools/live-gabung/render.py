@@ -156,6 +156,63 @@ HAND = soft_shadow(emoji("👆", 120), blur=5, op=0.5, off=(0, 4))
 S4_FL = float_white("Jumpa dalam LIVE!", 52)
 S4_SUB = float_white("Tekan gambar profil Kak Sally bila nampak LIVE", 30)
 
+# ---- gambar produk kecil terapung di bawah: Beli 2 Hydra + FREE 1 jar 5gm ----
+CUT = os.path.join(HERE, "..", "produk-terapung-live", "cut_hd")
+
+
+def cut(name, h):
+    im = Image.open(f"{CUT}/{name}").convert("RGBA")
+    im = im.crop(im.getchannel("A").getbbox())
+    return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+
+
+def glow_burst(r=95):
+    s = r * 2
+    yy, xx = np.mgrid[0:s, 0:s] - r
+    d = np.hypot(xx, yy) / r
+    ang = np.arctan2(yy, xx)
+    rays = np.clip(np.cos(ang * 6) ** 30, 0, 1) * np.clip(1 - d, 0, 1)
+    core = np.exp(-(d / 0.45) ** 2) * 0.85
+    a = np.clip(rays * 0.8 + core, 0, 1)
+    im = Image.new("RGBA", (s, s), (255, 232, 160, 0))
+    im.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
+    return im
+
+
+# gaya video awal (podium emas, medal x2, tag PERCUMA): ambil fungsi dari render2.py
+_ns = {"__file__": os.path.join(HERE, "..", "produk-terapung-live", "render2.py")}
+_src = open(os.path.join(HERE, "..", "produk-terapung-live", "render2.py")).read()
+_src = _src[:_src.index("POD, PCX, PCY = podium()")]
+_argv = sys.argv
+sys.argv = ["render2", "-", "-"]
+exec(compile(_src, "render2_parts", "exec"), _ns)
+sys.argv = _argv
+MINI_POD, MPCX, MPCY = _ns["podium"](300, 56, 26)
+MINI_PAIR = _ns["shadow"](_ns["cut"]("P_hydra_sr.png", 128), blur=8, op=0.45, dy=6)
+MINI_FREE = _ns["shadow"](_ns["cut"]("P_hydra_R.png", 92), blur=8, op=0.45, dy=6)
+MINI_X2 = _ns["medallion"]("x2", 34)
+MINI_TAG = _ns["tag"](["PERCUMA", "Hydra Fresh 5GM"])
+MINI_TAG = MINI_TAG.resize((int(MINI_TAG.width * 0.72), int(MINI_TAG.height * 0.72)), Image.LANCZOS)
+MINI_BURST = glow_burst()
+
+
+def mini_products(fr, t):
+    """Kecil di bawah: 2 jar Hydra atas podium emas + x2 + jar percuma 5gm bercahaya."""
+    k = (t - 0.8) / 0.5
+    if k <= 0:
+        return
+    a = min(1, k * 2) * min(1, (TOTAL - t) / 0.3)
+    sc = 0.6 + 0.4 * ease_back(k)
+    px, py = 250, 1610          # pusat atas podium
+    bob = 5 * math.sin(t * 2.4)
+    put(fr, MINI_POD, px + MINI_POD.width / 2 - MPCX, py + MINI_POD.height / 2 - MPCY, sc, a)
+    put(fr, MINI_PAIR, px, py - MINI_PAIR.height / 2 + 40 + bob * 0.4, sc, a)
+    put(fr, MINI_X2, px + MINI_PAIR.width / 2 - 20, py - 118 + bob, sc * (0.95 + 0.05 * math.sin(t * 6)), a)
+    fx, fy = 545, 1548 + 7 * math.sin(t * 2.4 + 1.3)
+    put(fr, MINI_BURST, fx, fy, sc * (1.05 + 0.08 * math.sin(t * 3)), a * 0.9, t * 20)
+    put(fr, MINI_FREE, fx, fy, sc, a, 5 * math.sin(t * 1.7))
+    put(fr, MINI_TAG, fx, fy + 92, sc, a)
+
 
 def live_button(fr, t0, t, cx, cy):
     """Butang LIVE: bar merah kosong memanjang -> teks -> tangan tekan (gaya rujukan)."""
@@ -196,6 +253,7 @@ def overlay(fr, t, seg, lt):
     # lencana LIVE sentiasa (CTA sepanjang video, bukan di hujung sahaja)
     pulse = 1 + 0.06 * math.sin(t * 6)
     put(fr, LIVE_BADGE, 110, 205, pulse)
+    mini_products(fr, t)
     put(fr, BADGE_TXT, 110 + LIVE_BADGE.width / 2 + 10 + BADGE_TXT.width / 2, 207)
 
     if seg == 0:
@@ -242,7 +300,7 @@ def overlay(fr, t, seg, lt):
         live_button(fr, 0.6, lt, 400, 1335)
         k2 = (lt - 1.5) / 0.4
         if k2 > 0:
-            put(fr, S4_SUB, W / 2, 1450, 1, min(1, k2 * 2))
+            put(fr, S4_SUB, W / 2, 1405, 1, min(1, k2 * 2))
 
 
 def frames(path, start, dur):
