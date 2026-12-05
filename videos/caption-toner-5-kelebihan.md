@@ -13,9 +13,9 @@ Video senyap (tiada lagu). Kak Sally letak lagu sendiri dalam TikTok.
 ✨ Menyokong rutin penjagaan skin barrier
 
 CHARMS Concentrated Brightening Toner, ada 2 saiz: 50ml & 100ml 💛
-Harga lagi jimat dalam LIVE! Jom masuk LIVE Kak Sally sekarang 🔴
+Nak cuba? Tekan beg kuning & checkout sekarang 🛒💛
 
-#charms #charmstoner #toner #brighteningtoner #skincareroutine #skincaremalaysia #tiktokshopmalaysia #livetiktok #salcharms
+#charms #charmstoner #toner #brighteningtoner #skincareroutine #skincaremalaysia #tiktokshopmalaysia #begkuning #salcharms
 
 ## Pilihan 2
 
@@ -24,7 +24,6 @@ Jangan skip toner! Spray sekali, kulit terus rasa segar 💦
 Sebelum serum & pelembap, Kak Sally mesti spray toner ni dulu 💛
 Ada 2 saiz: 50ml & 100ml
 
-Nak tahu harga jimat? Masuk LIVE Kak Sally 🔴
-Tekan gambar profil Kak Sally bila nampak bulatan LIVE ya 💕
+Jom checkout sekarang, tekan beg kuning kat bawah ya 🛒💕
 
-#charms #toner #skincare #kulitlembut #skinbarrier #tiktoklive #skincaremalaysia #tiktokshopmy #salcharms
+#charms #toner #skincare #kulitlembut #skinbarrier #begkuning #skincaremalaysia #tiktokshopmy #salcharms
