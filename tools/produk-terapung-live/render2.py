@@ -277,15 +277,18 @@ def overlay(fr, t):
         sparkle(fr, x, y - (t * 20 % 60), r, max(0, v) * 0.8 * g)
 
 
-BANNER = Image.open(f"{HERE}/banner_yes.png").convert("RGBA")
+BANNER = Image.open(os.environ.get("BANNER", f"{HERE}/banner_yes.png")).convert("RGBA")
 DUR = 14.93 - CUT
-dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(CUT), "-i", SRC, "-vf", f"scale={W}:{H}:flags=lanczos",
+# SEEK: berapa saat dipotong dari SRC (0 jika SRC sudah dipotong, cth footage enhance.py)
+SEEK = os.environ.get("SEEK", str(CUT))
+MUTE = os.environ.get("MUTE") == "1"   # tiada lagu/bunyi langsung
+dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", SEEK, "-i", SRC, "-vf", f"scale={W}:{H}:flags=lanczos",
                         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                         "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", SRC,
-                        "-map", "0:v", "-map", "1:a?",
-                        "-af", f"atrim=0:{DUR},afade=t=out:st={DUR - 0.8}:d=0.8", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
-                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest",
+                        "-map", "0:v", *([] if MUTE else ["-map", "1:a?",
+                        "-af", f"atrim=0:{DUR},afade=t=out:st={DUR - 0.8}:d=0.8"]), "-c:v", "libx264", "-preset", "slow", "-crf", "14",
+                        "-pix_fmt", "yuv420p", *(["-an"] if MUTE else ["-c:a", "aac", "-b:a", "160k", "-shortest"]),
                         "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
 n = 0
 only = os.environ.get("ONLY")  # ujian: render bingkai tertentu sahaja
