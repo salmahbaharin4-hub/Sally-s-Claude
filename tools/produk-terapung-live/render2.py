@@ -20,7 +20,7 @@ W, H, FPS = 928, 1696, 30
 T0, T1 = 2.9, 11.7
 SEG = (T1 - T0) / 3
 PX, PY = 360, 1335          # pusat atas podium
-FX, FY = 800, 1120          # pusat jar percuma
+FX, FY = 780, 1120          # pusat jar percuma
 FONT = f"{HERE}/fonts/montserrat-latin-800-normal.ttf"
 
 
@@ -99,7 +99,7 @@ def medallion(text, r=58):
 
 def tag(lines):
     f1 = ImageFont.truetype(FONT, 30)
-    f2 = ImageFont.truetype(FONT, 22)
+    f2 = ImageFont.truetype(FONT, 20)
     w = max(f1.getlength(lines[0]), f2.getlength(lines[1])) + 44
     h = 86
     im = Image.new("RGBA", (int(w) + 20, h + 20), (0, 0, 0, 0))
@@ -204,7 +204,7 @@ def overlay(fr, t):
     pair = p["pair"]
     put(fr, pair, PX, PY - pair.height / 2 + 66 + drop + bob * 0.4, sq, a)
     # x2
-    put(fr, MED, PX + pair.width / 2 - 10, PY - min(pair.height, 290) + 75 + bob, ease_back((lt - 0.45) / 0.35) * (0.95 + 0.05 * math.sin(lt * 6)), a)
+    put(fr, MED, PX + pair.width / 2 - 45, PY - min(pair.height, 290) + 75 + bob, ease_back((lt - 0.45) / 0.35) * (0.95 + 0.05 * math.sin(lt * 6)), a)
     # jar percuma terbang masuk + pancaran
     fl = (lt - 0.75) / 0.45
     if fl > 0:
