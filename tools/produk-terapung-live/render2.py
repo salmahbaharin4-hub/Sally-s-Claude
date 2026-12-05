@@ -17,7 +17,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = sys.argv[1], sys.argv[2]
 W, H, FPS = 928, 1696, 30
-T0, T1 = 2.9, 11.7
+# CUT: buang awal video (sticker merah) dan bawa banner Year End Sale ke depan
+CUT = float(os.environ.get("CUT", "0"))
+T0, T1 = (3.2 if CUT else 2.9), 11.7
+BANNER_END = 4.15           # banner asal muncul sendiri pada 4.1s
+BANNER_XY = (122, 235)
 SEG = (T1 - T0) / 3
 PX, PY = 360, 1335          # pusat atas podium
 FX, FY = 780, 1120          # pusat jar percuma
@@ -273,11 +277,14 @@ def overlay(fr, t):
         sparkle(fr, x, y - (t * 20 % 60), r, max(0, v) * 0.8 * g)
 
 
-dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", SRC, "-vf", f"scale={W}:{H}:flags=lanczos",
+BANNER = Image.open(f"{HERE}/banner_yes.png").convert("RGBA")
+DUR = 14.93 - CUT
+dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(CUT), "-i", SRC, "-vf", f"scale={W}:{H}:flags=lanczos",
                         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                         "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", SRC,
-                        "-map", "0:v", "-map", "1:a?", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+                        "-map", "0:v", "-map", "1:a?",
+                        "-af", f"atrim=0:{DUR},afade=t=out:st={DUR - 0.8}:d=0.8", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest",
                         "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
 n = 0
@@ -286,11 +293,17 @@ while True:
     buf = dec.stdout.read(W * H * 3)
     if len(buf) < W * H * 3:
         break
-    t = n / FPS
+    t = CUT + n / FPS
+    lt0 = n / FPS
     n += 1
-    if T0 <= t <= T1:
+    if (T0 <= t <= T1) or (CUT and t < BANNER_END):
         fr = Image.frombuffer("RGB", (W, H), buf).convert("RGBA")
-        overlay(fr, t)
+        if CUT and t < BANNER_END:
+            k = min(1, lt0 / 0.35)
+            put(fr, BANNER, BANNER_XY[0] + BANNER.width / 2, BANNER_XY[1] + BANNER.height / 2,
+                0.6 + 0.4 * ease_back(k), min(1, lt0 / 0.15))
+        if T0 <= t <= T1:
+            overlay(fr, t)
         buf = fr.convert("RGB").tobytes()
     enc.stdin.write(buf)
 enc.stdin.close()
