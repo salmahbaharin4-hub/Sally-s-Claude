@@ -260,7 +260,21 @@ def beauty(rgb):
     return (np.clip(out, 0, 1) * 255).astype(np.uint8)
 
 
+HERE2 = os.path.dirname(os.path.abspath(__file__))
+LOGOS = [soft_shadow(Image.open(f"{HERE2}/logo_{n}.png").convert("RGBA").resize((84, 84), Image.LANCZOS),
+                     blur=5, op=0.45, off=(0, 3)) for n in ("halal", "dermatologist", "uthm")]
+
+
+def logos(fr, t):
+    """3 logo kecil terapung di tepi kanan (Halal, Dermatologist Tested, Clinically Tested UTHM)."""
+    for i, im in enumerate(LOGOS):
+        k = (t - 0.4 - 0.15 * i) / 0.35
+        if k > 0:
+            put(fr, im, W - 62, 545 + i * 98 + 4 * math.sin(t * 2.2 + i), 0.5 + 0.5 * ease_back(k), min(1, k * 2))
+
+
 def overlay(fr, t, seg, lt):
+    logos(fr, t)
     put(fr, LIVE_BADGE, 110, 205, 1 + 0.06 * math.sin(t * 6))
     put(fr, BADGE_TXT, 110 + LIVE_BADGE.width / 2 + 10 + BADGE_TXT.width / 2, 207)
     dur = SEGS[seg][2]
